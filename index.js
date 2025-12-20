@@ -66,6 +66,29 @@ async function run() {
     })
 
 
+
+    //put/update method
+    app.put('/updatedCourse/:id', async(req, res)=>{
+      const data = req.body
+      const {id} = req.params
+      const query = {_id: new ObjectId(id)}
+      const updateCourse = {
+        $set:data
+      }
+      const result = await courseServices.updateOne(query, updateCourse)
+      res.send(result)
+      console.log(data)
+    })
+
+
+    //delete method
+    app.delete('/delete/:id', async(req, res)=>{
+      const {id}= req.params
+      const query = {_id: new ObjectId(id)}
+      const result = await courseServices.deleteOne(query)
+      res.send(result)
+    })
+
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
