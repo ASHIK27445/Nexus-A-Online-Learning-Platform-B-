@@ -28,7 +28,12 @@ async function run() {
 
     await client.connect();
 
+    //database creation
+    const database = client.db('courseServices')
+    const courseServices = database.collection('courses')
+    const enrollServices = database.collection('enroll')
     
+
 
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
