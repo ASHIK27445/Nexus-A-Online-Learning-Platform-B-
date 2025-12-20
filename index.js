@@ -65,7 +65,81 @@ async function run() {
       res.send(result)
     })
 
+    app.get('/enroll/check', async(req, res)=>{
+      const {email, courseID} = req.query
+      if (!email || !courseID) {
+        return res.status(400).json({ enrolled: false });
+      }
 
+      const user = await enrollServices.findOne({
+        email,
+        "course._id":courseID
+      })
+
+      if(user){
+        return res.json({enrolled: true})
+      }
+      res.json({enrolled: false})
+    })
+
+    app.get('/myenroll/:email', async(req, res)=>{
+        const {email} = req.params
+        const result = await enrollServices.findOne({email})
+        res.status(200).send(result)
+    })
+
+    //post method
+    app.post('/dashboard/addCourse', async(req, res)=>{
+        const data = req.body
+        const date = new Date()
+        data.createdAt = date
+        console.log(data)
+        const result = await courseServices.insertOne(data)
+        res.send(result)
+    })
+
+    app.post('/enroll', async(req, res)=>{
+      const {email, course} = req.body
+      if(!email || !course?._id){
+        return res.status(400).json({message: "Email and Course ID required" })
+      }
+      console.log(email, course)
+
+      const existingUser = await enrollServices.findOne({email})
+
+      if(existingUser){
+        const alreadyEnrolled = existingUser.course.find(
+          c => c._id.toString() === course._id
+        )
+        if (alreadyEnrolled) {
+          return res.status(409).send({ message: "Already enrolled" });
+        }
+
+        const result = await enrollServices.updateOne(
+          {email},
+          {
+            $push:{
+              course:{
+                ...course,
+                enrollAt: new Date()
+              }
+            }
+          }
+        )
+        return res.send(result)
+      }
+
+      const newEnrollment = {
+        email, 
+        course:[{
+          ...course,
+          enrollAt: new Date()
+        }]
+      }
+      const result = await enrollServices.insertOne(newEnrollment)
+      res.status(200).send(result)
+
+    })
 
     //put/update method
     app.put('/updatedCourse/:id', async(req, res)=>{
