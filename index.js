@@ -88,6 +88,10 @@ async function run() {
         res.status(200).send(result)
     })
 
+    app.get('/topInstructors', async(req, res)=>{
+      const result = await courseServices.find().toArray()
+      res.send(result)
+    })
     //post method
     app.post('/dashboard/addCourse', async(req, res)=>{
         const data = req.body
