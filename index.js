@@ -33,6 +33,16 @@ async function run() {
     const courseServices = database.collection('courses')
     const enrollServices = database.collection('enroll')
     
+    //get method
+    app.get('/course/popular', async(req, res)=>{
+      const result = await courseServices.find({ courseType: "popular" }).toArray()
+      res.send(result)
+    })
+
+    app.get('/allCourses', async(req, res)=>{
+      const result = await courseServices.find().toArray()
+      res.send(result)
+    })
 
 
     await client.db("admin").command({ ping: 1 });
