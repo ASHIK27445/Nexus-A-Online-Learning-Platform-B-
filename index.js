@@ -44,6 +44,27 @@ async function run() {
       res.send(result)
     })
 
+    app.get('/myCourses/:email', async(req, res)=>{
+      const email = req.params.email
+      const result = await courseServices.find({
+        "instructor.email": email
+      }).toArray()
+      res.send(result)
+    })
+    app.get('/myCourse/:id', async(req, res)=>{
+      const {id} = req.params
+      const query = {_id: new ObjectId(id)}
+      const result = await courseServices.findOne(query)
+      res.send(result)
+    })
+
+    app.get('/course/:id', async(req, res)=>{
+      const {id} = req.params
+      const query = {_id: new ObjectId(id)}
+      const result = await courseServices.findOne(query)
+      res.send(result)
+    })
+
 
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
