@@ -4,3 +4,4 @@ firebaseAdmin.json
 # index.js
 node_modules
 .vercel
+admin_firebase.json
