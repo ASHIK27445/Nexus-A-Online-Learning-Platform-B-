@@ -1,6 +1,8 @@
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const express = require('express')
 const cors = require('cors')
+const { createPostCollectionRouter } = require('./postCollectionRoutes')
+const { initializeFirebaseAdminAuth } = require('./postCollectionFirebaseAdmin')
 require('dotenv').config()
 
 const port = 3000
@@ -30,8 +32,10 @@ async function run() {
 
     //database creation
     const database = client.db('courseServices')
+    const postCollectionDatabase = client.db('postCollectionServices')
     const courseServices = database.collection('courses')
     const enrollServices = database.collection('enroll')
+    const postCollectionPosts = postCollectionDatabase.collection('posts')
     
     //get method
     app.get('/course/popular', async(req, res)=>{
@@ -163,6 +167,23 @@ async function run() {
       const result = await courseServices.deleteOne(query)
       res.send(result)
     })
+
+    let postCollectionAuth = null
+    try {
+      postCollectionAuth = initializeFirebaseAdminAuth()
+    } catch (error) {
+      console.error('Post Collection Firebase Admin configuration error:', error.message)
+    }
+
+    app.use('/post-collection', createPostCollectionRouter({
+      posts: postCollectionPosts,
+      firebaseAuth: postCollectionAuth
+    }))
+
+    await Promise.all([
+      postCollectionPosts.createIndex({isPublic: 1, category: 1, createdAt: -1}),
+      postCollectionPosts.createIndex({uid: 1, updatedAt: -1})
+    ])
 
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");

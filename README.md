@@ -16,6 +16,7 @@ A robust RESTful API built with Node.js, Express, and MongoDB for managing onlin
 - 📝 **Enrollment System** - Track student enrollments with timestamp
 - 🔍 **Enrollment Verification** - Check enrollment status for users
 - 🚫 **Duplicate Prevention** - Prevents duplicate enrollments automatically
+- 📌 **Post Collection** - Save manually pasted Facebook and LinkedIn job or study-abroad posts
 
 ---
 
@@ -55,6 +56,10 @@ A robust RESTful API built with Node.js, Express, and MongoDB for managing onlin
 
 The server will run on `https://backend-olp.vercel.app`
 
+For Firebase ID-token verification, configure `FIREBASE_SERVICE_ACCOUNT_JSON` with minified server-side Firebase service-account JSON. Alternatively, set `GOOGLE_APPLICATION_CREDENTIALS` to an application-default credential path, or use `FIREBASE_SERVICE_ACCOUNT_PATH` for a local service-account JSON file. Never expose these credentials in frontend environment variables or commit them. Post Collection create/edit endpoints return `503` until authentication is configured.
+
+The Post Collection API uses an isolated MongoDB database named `postCollectionServices`; course collections remain unchanged. Set `VITE_API_BASE_URL` in the frontend to the backend origin when using a non-default API host.
+
 ---
 
 ## 📡 API Endpoints
@@ -79,6 +84,20 @@ The server will run on `https://backend-olp.vercel.app`
 | `GET` | `/enroll/check?email=&courseID=` | Check if user is enrolled |
 | `GET` | `/myenroll/:email` | Get all enrollments for a user |
 | `POST` | `/enroll` | Enroll user in a course |
+
+### 📌 Post Collection Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/post-collection/extract` | Classify and extract fields from manually pasted post text (Firebase ID token required) |
+| `GET` | `/post-collection/posts` | List public posts; optionally filter with `?category=job` or `?category=study_abroad` |
+| `GET` | `/post-collection/posts/:id` | View a public post, or an owner's private post |
+| `GET` | `/post-collection/my-posts` | List the signed-in user's posts |
+| `POST` | `/post-collection/posts` | Save a post (Firebase ID token required) |
+| `PATCH` | `/post-collection/posts/:id` | Edit an owned post (Firebase ID token required) |
+| `DELETE` | `/post-collection/posts/:id` | Delete an owned post (Firebase ID token required) |
+
+Post content is never retrieved from its source URL. Users must paste and confirm the complete post content themselves.
 
 ---
 
