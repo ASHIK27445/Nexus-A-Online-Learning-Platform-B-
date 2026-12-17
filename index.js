@@ -26,7 +26,7 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
 
-    await client.connect();
+    // await client.connect();
 
     //database creation
     const database = client.db('courseServices')
@@ -97,7 +97,6 @@ async function run() {
         const data = req.body
         const date = new Date()
         data.createdAt = date
-        console.log(data)
         const result = await courseServices.insertOne(data)
         res.send(result)
     })
@@ -107,7 +106,6 @@ async function run() {
       if(!email || !course?._id){
         return res.status(400).json({message: "Email and Course ID required" })
       }
-      console.log(email, course)
 
       const existingUser = await enrollServices.findOne({email})
 
@@ -155,7 +153,6 @@ async function run() {
       }
       const result = await courseServices.updateOne(query, updateCourse)
       res.send(result)
-      console.log(data)
     })
 
 

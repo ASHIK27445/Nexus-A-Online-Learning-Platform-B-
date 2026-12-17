@@ -1,3 +1,6 @@
 .env
+firebaseAdmin.json
+*-firebase-adminsdk-*.json
 # index.js
 node_modules
+.vercel

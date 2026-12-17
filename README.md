@@ -23,7 +23,7 @@ A robust RESTful API built with Node.js, Express, and MongoDB for managing onlin
 
 ### Prerequisites
 
-- Node.js (v14 or higher)
+- Node.js (v20 or higher)
 - MongoDB Atlas account or local MongoDB instance
 - npm or yarn package manager
 
@@ -53,7 +53,7 @@ A robust RESTful API built with Node.js, Express, and MongoDB for managing onlin
    npm start
    ```
 
-The server will run on `http://localhost:3000`
+The server will run on `https://backend-olp.vercel.app`
 
 ---
 
